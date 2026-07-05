@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no"
+    />
+    <title>Semangat OSCE ❤️</title>
+
+    <!-- Fredoka: rounded, friendly display face for the big/cute headlines
+     Quicksand: soft rounded body/UI face, keeps everything feeling gentle -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ================= AMBIENT BACKGROUND LAYERS ================= -->
+    <div class="bg-gradient" aria-hidden="true"></div>
+    <div class="bg-bokeh" aria-hidden="true"></div>
+    <canvas id="cursorTrail" aria-hidden="true"></canvas>
+    <div id="floatingLayer" class="floating-layer" aria-hidden="true"></div>
+
+    <!-- ================= AUDIO UNLOCK OVERLAY ================= -->
+    <div id="audioUnlock" class="audio-unlock hidden">
+      <div class="audio-unlock__icon">❤️</div>
+      <p id="audioUnlockText"></p>
+    </div>
+
+    <!-- Persistent music play/pause toggle, bottom-right corner -->
+    <button
+      id="musicToggleBtn"
+      class="music-toggle hidden"
+      aria-label="Putar/Jeda musik"
+    >
+      ⏸
+    </button>
+
+    <!-- ================= LOADING SCREEN ================= -->
+    <section id="loadingScreen" class="screen loading-screen">
+      <div class="loading-heart">❤️</div>
+      <p id="loadingText" class="loading-text"></p>
+    </section>
+
+    <!-- ================= SCENE 1 : OPENING ================= -->
+    <section id="scene1" class="screen scene hidden">
+      <div class="mascot-row">
+        <img
+          id="bubuImg1"
+          class="mascot mascot-left float-anim"
+          src="assets/img/bubu.png"
+          alt="Bubu"
+        />
+        <img
+          id="duduImg1"
+          class="mascot mascot-right float-anim"
+          src="assets/img/dudu.png"
+          alt="Dudu"
+        />
+      </div>
+      <div class="scene-content">
+        <div id="typewriter1" class="typewriter-container"></div>
+        <button
+          id="scene1Next"
+          class="btn btn-primary btn-fade hidden"
+        ></button>
+      </div>
+    </section>
+
+    <!-- ================= SCENE 2 : BUBU MENYEMANGATI ================= -->
+    <section id="scene2" class="screen scene hidden">
+      <img
+        id="bubuImg2"
+        class="mascot mascot-corner-left float-anim"
+        src="assets/img/bubu.png"
+        alt="Bubu"
+      />
+      <div class="scene-content">
+        <div id="chatBubbles2" class="chat-bubbles"></div>
+        <button
+          id="scene2Next"
+          class="btn btn-primary btn-fade hidden"
+        ></button>
+      </div>
+    </section>
+
+    <!-- ================= SCENE 3 : DUDU IKUT MENYEMANGATI ================= -->
+    <section id="scene3" class="screen scene hidden">
+      <img
+        id="bubuImg3"
+        class="mascot mascot-corner-left float-anim"
+        src="assets/img/bubu.png"
+        alt="Bubu"
+      />
+      <img
+        id="duduImg3"
+        class="mascot mascot-corner-right float-anim"
+        src="assets/img/dudu.png"
+        alt="Dudu"
+      />
+      <div class="scene-content">
+        <div id="chatBubbles3" class="chat-bubbles"></div>
+        <button
+          id="scene3Next"
+          class="btn btn-primary btn-fade hidden"
+        ></button>
+      </div>
+    </section>
+
+    <!-- ================= SCENE 4 : TIMELINE PERJUANGAN ================= -->
+    <section id="scene4" class="screen scene hidden">
+      <div class="scene-content scene-content--wide">
+        <h2 id="timelineTitle" class="serif-title small"></h2>
+        <div id="timeline" class="timeline"></div>
+        <button
+          id="scene4Next"
+          class="btn btn-primary btn-fade hidden"
+        ></button>
+      </div>
+    </section>
+
+    <!-- ================= SCENE 5 : BANGGA ================= -->
+    <section id="scene5" class="screen scene hidden">
+      <div class="mascot-row">
+        <img
+          id="bubuImg5"
+          class="mascot mascot-left float-anim glow-mascot"
+          src="assets/img/bubu.png"
+          alt="Bubu memegang hati"
+        />
+        <img
+          id="duduImg5"
+          class="mascot mascot-right float-anim glow-mascot"
+          src="assets/img/dudu.png"
+          alt="Dudu tersenyum"
+        />
+      </div>
+      <div class="scene-content">
+        <div id="typewriter5" class="typewriter-container"></div>
+        <button
+          id="scene5Next"
+          class="btn btn-primary btn-fade hidden"
+        ></button>
+      </div>
+    </section>
+
+    <!-- ================= SCENE 6 : PESAN UNTUK BESOK ================= -->
+    <section id="scene6" class="screen scene hidden">
+      <div class="scene-content">
+        <div id="typewriter6" class="typewriter-container"></div>
+        <button
+          id="scene6Next"
+          class="btn btn-primary btn-fade hidden"
+        ></button>
+      </div>
+    </section>
+
+    <!-- ================= SCENE FINAL : SEMANGAT & PELUKAN ================= -->
+    <section id="sceneFinal" class="screen scene hidden">
+      <div class="mascot-row" id="finalMascotRow">
+        <img
+          id="bubuImgFinal"
+          class="mascot mascot-left float-anim"
+          src="assets/img/bubu.png"
+          alt="Bubu memeluk"
+        />
+        <img
+          id="duduImgFinal"
+          class="mascot mascot-right float-anim"
+          src="assets/img/dudu.png"
+          alt="Dudu memeluk"
+        />
+      </div>
+      <div class="scene-content">
+        <div id="finalBigLines" class="final-big-lines"></div>
+        <div id="finalLines" class="typewriter-container"></div>
+
+        <div class="final-buttons">
+          <button id="hugBtn" class="btn btn-primary"></button>
+          <a
+            id="waReplyLink"
+            class="wa-reply-link hidden"
+            href="#"
+            target="_blank"
+            rel="noopener"
+          ></a>
+          <button id="restartBtn" class="btn btn-ghost"></button>
+        </div>
+      </div>
+
+      <div id="hugPopup" class="popup hidden">
+        <p id="hugPopupText"></p>
+      </div>
+    </section>
+
+    <!-- Confetti / heart-rain canvas -->
+    <canvas id="effectsCanvas" aria-hidden="true"></canvas>
+
+    <script src="script.js"></script>
+  </body>
+</html>

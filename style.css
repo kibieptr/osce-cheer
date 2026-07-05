@@ -1,0 +1,820 @@
+/* =========================================================================
+   DESIGN TOKENS
+   Palette: pastel pink + cream + soft purple, on a bright airy base —
+   warm and cute rather than moody, to fit a "cheer you on" gift.
+   ========================================================================= */
+:root {
+  --cream: #fff6ec;
+  --white: #ffffff;
+  --pink: #ffc3dd;
+  --pink-2: #ffb0d0;
+  --pink-deep: #ff8fb3;
+  --purple: #c9a8f5;
+  --purple-2: #e0cffc;
+  --text-dark: #5b3a5c;
+  --text-soft: #8a6a8c;
+  --gold: #ffd89c;
+
+  --glass-bg: rgba(255, 255, 255, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-shadow: rgba(200, 140, 170, 0.28);
+
+  --font-display: "Fredoka", "Segoe UI", sans-serif;
+  --font-ui: "Quicksand", "Segoe UI", sans-serif;
+
+  --ease-soft: cubic-bezier(0.22, 0.9, 0.32, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 0.25s;
+  --dur-mid: 0.6s;
+  --dur-slow: 1.2s;
+}
+
+/* =========================================================================
+   RESET / BASE
+   ========================================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-ui);
+  color: var(--text-dark);
+  background: var(--cream);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::selection {
+  background: var(--pink-deep);
+  color: var(--white);
+}
+
+/* =========================================================================
+   AMBIENT BACKGROUND
+   ========================================================================= */
+.bg-gradient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    125deg,
+    var(--cream) 0%,
+    var(--pink) 40%,
+    var(--purple-2) 75%,
+    var(--cream) 100%
+  );
+  background-size: 300% 300%;
+  animation: gradientDrift 16s ease-in-out infinite;
+}
+
+@keyframes gradientDrift {
+  0% {
+    background-position: 0% 40%;
+  }
+  50% {
+    background-position: 100% 60%;
+  }
+  100% {
+    background-position: 0% 40%;
+  }
+}
+
+/* brighter, warmer wash for the final "everything lights up" moment */
+.bg-gradient.bright {
+  background: linear-gradient(
+    125deg,
+    var(--white) 0%,
+    var(--gold) 30%,
+    var(--pink) 65%,
+    var(--purple-2) 100%
+  );
+  background-size: 300% 300%;
+  animation: gradientDrift 8s ease-in-out infinite;
+  transition: background 1.2s var(--ease-soft);
+}
+
+.bg-bokeh {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 15% 20%,
+      rgba(255, 216, 156, 0.35) 0%,
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 85% 15%,
+      rgba(201, 168, 245, 0.3) 0%,
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 75% 80%,
+      rgba(255, 143, 179, 0.25) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 20% 85%,
+      rgba(255, 195, 221, 0.3) 0%,
+      transparent 40%
+    );
+  filter: blur(4px);
+  animation: bokehPulse 12s ease-in-out infinite alternate;
+}
+@keyframes bokehPulse {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+#cursorTrail {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+#effectsCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.floating-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.floating-item {
+  position: absolute;
+  bottom: -10%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-name: floatUp;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  90% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-115vh) translateX(var(--drift, 30px)) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* =========================================================================
+   SCREENS / SCENES
+   ========================================================================= */
+.screen {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.scene-content {
+  max-width: 640px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+.scene-content--wide {
+  max-width: 720px;
+}
+
+.screen.scene-enter {
+  animation: sceneEnter var(--dur-slow) var(--ease-soft) both;
+}
+@keyframes sceneEnter {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================================================
+   MASCOTS (Bubu & Dudu placeholders — swap the img src for your own art)
+   ========================================================================= */
+.mascot-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8vw;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.mascot {
+  width: clamp(90px, 20vw, 150px);
+  height: clamp(90px, 20vw, 150px);
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--glass-bg);
+  border: 3px solid var(--white);
+  filter: drop-shadow(0 12px 24px rgba(200, 140, 170, 0.35));
+}
+
+/* if the real PNG hasn't been added yet, show a soft placeholder circle
+   instead of a broken image icon (see script.js onerror handler) */
+.mascot.placeholder {
+  background: var(--glass-bg);
+  border: 2px dashed var(--glass-border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(40px, 10vw, 70px);
+}
+
+.float-anim {
+  animation: floatBounce 3.4s ease-in-out infinite;
+}
+@keyframes floatBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+.mascot-corner-left {
+  position: fixed;
+  left: 4vw;
+  bottom: 8vh;
+  z-index: 8;
+  width: clamp(70px, 14vw, 120px);
+  height: clamp(70px, 14vw, 120px);
+}
+.mascot-corner-right {
+  position: fixed;
+  right: 4vw;
+  bottom: 8vh;
+  z-index: 8;
+  width: clamp(70px, 14vw, 120px);
+  height: clamp(70px, 14vw, 120px);
+}
+
+.glow-mascot {
+  filter: drop-shadow(0 0 22px rgba(255, 193, 120, 0.65))
+    drop-shadow(0 12px 24px rgba(200, 140, 170, 0.3));
+}
+
+/* the "hug" — mascots slide together and settle with a bouncy overlap */
+.mascot-row.hugging .mascot-left {
+  animation: none;
+  transform: translateX(22%) rotate(-4deg);
+  transition: transform 0.7s var(--ease-bounce);
+}
+.mascot-row.hugging .mascot-right {
+  animation: none;
+  transform: translateX(-22%) rotate(4deg);
+  transition: transform 0.7s var(--ease-bounce);
+}
+.mascot-row.hug-squeeze .mascot-left {
+  transform: translateX(24%) rotate(-7deg) scale(1.05);
+}
+.mascot-row.hug-squeeze .mascot-right {
+  transform: translateX(-24%) rotate(7deg) scale(1.05);
+}
+
+/* =========================================================================
+   TYPOGRAPHY
+   ========================================================================= */
+.serif-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.8rem, 5.5vw, 2.8rem);
+  line-height: 1.2;
+  color: var(--text-dark);
+  margin: 0;
+}
+.serif-title.small {
+  font-size: clamp(1.3rem, 4vw, 1.8rem);
+  color: var(--pink-deep);
+}
+
+.typewriter-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 3em;
+  width: 100%;
+}
+.typewriter-line {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.2rem, 4vw, 1.7rem);
+  line-height: 1.5;
+  color: var(--text-dark);
+  margin: 0;
+  white-space: pre-wrap;
+  opacity: 0;
+  transform: scale(0.92);
+  animation: lineEnter var(--dur-mid) var(--ease-soft) forwards;
+}
+@keyframes lineEnter {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.typewriter-line.typing::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--pink-deep);
+  margin-left: 3px;
+  vertical-align: middle;
+  animation: blink 0.9s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.loading-screen {
+  gap: 18px;
+}
+.loading-heart {
+  font-size: 3rem;
+  animation: heartbeat 1.4s ease-in-out infinite;
+}
+.loading-text {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--text-soft);
+}
+
+@keyframes heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.08);
+  }
+  30% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.05);
+  }
+  60% {
+    transform: scale(1);
+  }
+}
+
+/* =========================================================================
+   CHAT BUBBLES (scene 2 & 3)
+   ========================================================================= */
+.chat-bubbles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-height: 3em;
+}
+
+.chat-bubble {
+  position: relative;
+  max-width: 80%;
+  padding: 14px 20px;
+  border-radius: 20px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 10px 30px var(--glass-shadow);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 3.4vw, 1.25rem);
+  color: var(--text-dark);
+  opacity: 0;
+  transform: translateY(14px) scale(0.94);
+  animation: bubbleIn 0.5s var(--ease-bounce) forwards;
+}
+
+.chat-bubble.from-left {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+.chat-bubble.from-right {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+
+@keyframes bubbleIn {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================================================
+   GLASSMORPHISM / BUTTONS
+   ========================================================================= */
+.btn {
+  position: relative;
+  padding: 14px 30px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  transition:
+    transform var(--dur-fast) var(--ease-soft),
+    box-shadow var(--dur-fast) var(--ease-soft);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--pink-deep), var(--purple));
+  color: var(--white);
+  box-shadow: 0 10px 28px rgba(255, 143, 179, 0.45);
+}
+.btn-primary:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 14px 34px rgba(255, 143, 179, 0.6);
+}
+.btn-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--text-dark);
+  border: 1px solid var(--glass-border);
+}
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.btn-fade {
+  animation: fadeInUp var(--dur-mid) var(--ease-soft) both;
+}
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  transform: scale(0);
+  animation: rippleAnim 0.6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes rippleAnim {
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+.final-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.wa-reply-link {
+  font-size: 0.85rem;
+  color: var(--text-soft);
+  text-decoration: underline;
+  opacity: 0.85;
+}
+.wa-reply-link:hover {
+  opacity: 1;
+}
+
+/* =========================================================================
+   TIMELINE (scene 4)
+   ========================================================================= */
+.timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-left: 34px;
+  width: 100%;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: linear-gradient(
+    180deg,
+    var(--pink-deep),
+    var(--purple),
+    var(--pink-deep)
+  );
+  opacity: 0.55;
+  border-radius: 2px;
+}
+.timeline-item {
+  position: relative;
+  padding: 12px 0 12px 20px;
+  text-align: left;
+  opacity: 0;
+  transform: translateX(-16px);
+  transition:
+    opacity 0.6s var(--ease-soft),
+    transform 0.6s var(--ease-soft);
+}
+.timeline-item.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -34px;
+  top: 16px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--gold), var(--pink-deep));
+  box-shadow:
+    0 0 0 4px rgba(255, 143, 179, 0.18),
+    0 0 16px rgba(255, 143, 179, 0.5);
+}
+.timeline-item .t-icon {
+  font-size: 1.2rem;
+  margin-right: 8px;
+}
+.timeline-item .t-label {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--text-dark);
+}
+
+/* =========================================================================
+   FINAL SCENE BIG LINES
+   ========================================================================= */
+.final-big-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 2px;
+}
+.final-big-line {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.8rem, 8vw, 3rem);
+  background: linear-gradient(
+    90deg,
+    var(--pink-deep),
+    var(--purple),
+    var(--gold),
+    var(--pink-deep)
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation:
+    shimmer 3.5s linear infinite,
+    popIn 0.8s var(--ease-bounce);
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+@keyframes shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
+@keyframes popIn {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* =========================================================================
+   POPUP
+   ========================================================================= */
+.popup {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 20px;
+  padding: 26px 32px;
+  color: var(--text-dark);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  text-align: center;
+  z-index: 60;
+  box-shadow: 0 20px 60px var(--glass-shadow);
+  animation: popupShow 0.35s var(--ease-soft) both;
+}
+@keyframes popupShow {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* =========================================================================
+   AUDIO UNLOCK OVERLAY / MUSIC TOGGLE
+   ========================================================================= */
+.audio-unlock {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(255, 246, 236, 0.85);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+.audio-unlock__icon {
+  font-size: 2.6rem;
+  animation: heartbeat 1.4s ease-in-out infinite;
+}
+.audio-unlock p {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--text-dark);
+  font-size: 1.1rem;
+}
+
+.music-toggle {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 50;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px var(--glass-shadow);
+  transition:
+    transform var(--dur-fast) var(--ease-soft),
+    background var(--dur-fast);
+}
+.music-toggle:hover {
+  transform: scale(1.08);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.wa-reply-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 30px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--text-dark);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 22px var(--glass-shadow);
+  transition:
+    transform var(--dur-fast) var(--ease-soft),
+    box-shadow var(--dur-fast) var(--ease-soft),
+    background var(--dur-fast);
+}
+.wa-reply-link:hover {
+  background: rgba(255, 255, 255, 0.85);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 12px 28px var(--glass-shadow);
+}
+.wa-reply-link:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* =========================================================================
+   RESPONSIVE
+   ========================================================================= */
+@media (max-width: 480px) {
+  .btn {
+    padding: 13px 24px;
+    font-size: 0.95rem;
+  }
+  .timeline {
+    padding-left: 28px;
+  }
+  .mascot-corner-left,
+  .mascot-corner-right {
+    bottom: 4vh;
+  }
+}
+
+@media (min-width: 1024px) {
+  .scene-content {
+    max-width: 720px;
+  }
+}
